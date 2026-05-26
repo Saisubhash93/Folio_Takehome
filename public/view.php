@@ -27,12 +27,20 @@ if (!$doc) {
     exit;
 }
 
+$is_scheduled = $doc['publish_at'] && strtotime($doc['publish_at']) > time();
+
 render_header($doc['title']);
 ?>
 
 <h1 class="page-title"><?= h($doc['title']) ?></h1>
 <p class="meta">Shared with <?= h($doc['recipient_email']) ?></p>
 
-<pre class="doc-body"><?= h($doc['body']) ?></pre>
+<?php if ($is_scheduled): ?>
+    <div class="banner banner-warn">
+        This document will be available starting <?= h(date('F j, Y \a\t g:i A', strtotime($doc['publish_at']))) ?>.
+    </div>
+<?php else: ?>
+    <pre class="doc-body"><?= h($doc['body']) ?></pre>
+<?php endif ?>
 
 <?php render_footer(); ?>
