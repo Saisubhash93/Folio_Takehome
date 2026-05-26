@@ -2,6 +2,8 @@
 
 date_default_timezone_set('America/Chicago');
 
+require __DIR__ . '/migrate.php';
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {
