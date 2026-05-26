@@ -103,8 +103,9 @@ render_header('Admin', $staff);
                 <tr>
                     <th>ID</th>
                     <th>Title</th>
+                    <th>Readable ID</th>
+                    <th>Status</th>
                     <th>Creator</th>
-                    <th>Created</th>
                     <th></th>
                 </tr>
             </thead>
@@ -113,8 +114,17 @@ render_header('Admin', $staff);
                     <tr>
                         <td class="id">#<?= (int) $d['id'] ?></td>
                         <td><?= h($d['title']) ?></td>
+                        <td><code style="font-size: 0.85em; color: var(--accent);"><?= h($d['readable_id']) ?></code></td>
+                        <td>
+                            <?php if ($d['publish_at'] && strtotime($d['publish_at']) > time()): ?>
+                                <span style="font-size: 0.85em; padding: 0.25rem 0.5rem; background: var(--warn-bg); color: var(--warn-text); border-radius: var(--radius);">
+                                    Scheduled
+                                </span>
+                            <?php else: ?>
+                                <span style="font-size: 0.85em; color: var(--text-muted);">Published</span>
+                            <?php endif ?>
+                        </td>
                         <td><?= h($d['creator_name']) ?></td>
-                        <td><?= h($d['created_at']) ?></td>
                         <td><a href="/share.php?doc=<?= (int) $d['id'] ?>" class="btn-link">Create share →</a></td>
                     </tr>
                 <?php endforeach ?>
