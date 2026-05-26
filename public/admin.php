@@ -14,20 +14,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($title === '' || $body === '') {
         $error = 'Title and body are required.';
     } else {
+        $readable_id = generate_readable_id();
+        
         $stmt = db()->prepare('
-            INSERT INTO documents (title, body, created_by, publish_at)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO documents (title, body, created_by, publish_at, readable_id)
+            VALUES (?, ?, ?, ?, ?)
         ');
-        $stmt->execute([$title, $body, $staff['id'], $publish_at]);
+        $stmt->execute([$title, $body, $staff['id'], $publish_at, $readable_id]);
         $docId = (int) db()->lastInsertId();
 
-        $details = ['title' => $title];
+        $details = ['title' => $title, 'readable_id' => $readable_id];
         if ($publish_at) {
             $details['publish_at'] = $publish_at;
         }
         audit_log('create', 'document', $docId, $details);
 
-        header('Location: /admin.php?created=' . $docId);
+        header('Location: /admin.php?created=' . $docId . '&rid=' . urlencode($readable_id));
         exit;
     }
 }
@@ -46,7 +48,7 @@ render_header('Admin', $staff);
 <p class="page-subtitle">Create documents and generate share links for recipients.</p>
 
 <?php if (!empty($_GET['created'])): ?>
-    <div class="banner banner-success">Document #<?= (int) $_GET['created'] ?> created.</div>
+    <div class="banner banner-success">Document #<?= (int) $_GET['created'] ?> created with ID: <code><?= h($_GET['rid'] ?? '') ?></code></div>
 <?php endif ?>
 
 <?php if ($error): ?>

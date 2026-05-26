@@ -6,7 +6,7 @@ function ensure_migrations_table(): void {
         CREATE TABLE IF NOT EXISTS migrations_run (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL UNIQUE,
-            ran_at TEXT NOT NULL DEFAULT (datetime("now"))
+            ran_at TEXT NOT NULL
         )
     ');
 }
@@ -33,6 +33,7 @@ function run_migrations(): void {
 
         require $dir . '/' . $file;
         
-        $pdo->prepare('INSERT INTO migrations_run (name) VALUES (?)')->execute([$file]);
+        $pdo->prepare('INSERT INTO migrations_run (name, ran_at) VALUES (?, datetime("now"))')
+            ->execute([$file]);
     }
 }

@@ -3,6 +3,7 @@
 date_default_timezone_set('America/Chicago');
 
 require __DIR__ . '/migrate.php';
+require __DIR__ . '/readable_ids.php';
 
 function db(): PDO {
     static $pdo = null;
