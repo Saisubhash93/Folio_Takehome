@@ -34,12 +34,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$docs = db()->query('
+$search = trim($_GET['q'] ?? '');
+$query = '
     SELECT d.*, s.name AS creator_name
     FROM documents d
     JOIN staff s ON s.id = d.created_by
-    ORDER BY d.created_at DESC
-')->fetchAll();
+';
+
+if ($search !== '') {
+    $query .= ' WHERE d.title LIKE ? OR d.readable_id LIKE ?';
+    $stmt = db()->prepare($query . ' ORDER BY d.created_at DESC');
+    $search_param = '%' . $search . '%';
+    $stmt->execute([$search_param, $search_param]);
+    $docs = $stmt->fetchAll();
+} else {
+    $docs = db()->query($query . ' ORDER BY d.created_at DESC')->fetchAll();
+}
 
 render_header('Admin', $staff);
 ?>
@@ -76,8 +86,17 @@ render_header('Admin', $staff);
 
 <section class="card">
     <h2 class="card-title">Documents</h2>
+    <div style="margin-bottom: 1.5rem;">
+        <form method="get" style="display: flex; gap: 0.5rem;">
+            <input type="text" name="q" placeholder="Search by title or ID..." value="<?= h($search) ?>" style="flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius);">
+            <button type="submit" class="btn" style="padding: 0.5rem 1rem;">Search</button>
+            <?php if ($search !== ''): ?>
+                <a href="/admin.php" class="btn" style="padding: 0.5rem 1rem; text-decoration: none;">Clear</a>
+            <?php endif ?>
+        </form>
+    </div>
     <?php if (empty($docs)): ?>
-        <p class="empty">No documents yet.</p>
+        <p class="empty"><?= $search !== '' ? 'No documents match your search.' : 'No documents yet.' ?></p>
     <?php else: ?>
         <table class="data">
             <thead>
