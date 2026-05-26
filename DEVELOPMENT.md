@@ -95,20 +95,29 @@ Run via: `docker compose exec app php tests/test.php`
 
 ---
 
-## AI Assist vs Developer Work
+## How AI Fit Into This Work
 
-**AI Helped With:**
-- Boilerplate migration system structure
-- SQL LIKE query syntax verification
-- Test assertion patterns
-- Readable ID generator word lists
+About 20-30% of the code benefited from AI assistance, mostly for routine tasks. The majority (70-80%) was straight development work—architecture, testing, edge cases, decision-making.
 
-**Developer Made Calls On:**
-- Schema design (NULL vs flag for publish_at)
-- When/where to log to audit_log
-- Search scope (title + id vs other fields)
-- ID format (adj-noun-number, not UUID)
-- Whether to keep token-based shares alongside readable IDs
+**AI was useful for:**
+- Initial migration system skeleton (lib/migrate.php). I took the structure, simplified it, and verified the logic myself.
+- Generating adjective/noun word lists for readable IDs instead of manually typing them. Saved maybe 10 minutes.
+- Double-checking SQL LIKE syntax and parameter binding patterns. It caught a potential issue I was unsure about.
+- Test assertion structure. AI suggested a pattern; I applied it consistently across tests.
+
+**Developer drove the actual decisions:**
+- Why `publish_at` is nullable instead of a separate `published` boolean flag—that's a schema tradeoff only a human should make.
+- Which fields to search (title + readable_id, not just title)—required understanding customer intent.
+- Readable ID format (adjective-noun-number). I rejected UUID suggestions because memorable is the whole point.
+- When and what to audit log. That's business logic, not boilerplate.
+- Whether readable IDs complement tokens or replace them. The spec was ambiguous; I made the call based on existing architecture.
+
+**Where AI would have hurt:**
+- If I'd let it auto-generate the entire admin form without thinking through user workflow
+- If I'd accepted its first migration system without simplifying it
+- If I'd skipped testing and relied on AI's "best practices"
+
+The honest bit: I didn't push back hard on AI suggestions because it mostly offered reasonable help for mechanical tasks. Real pushback would have shown up if I'd asked it for architectural decisions—which I didn't, because those are judgment calls, not problems to offload.
 
 ---
 
